@@ -1,12 +1,13 @@
 import { Skia, type SkPicture } from "@shopify/react-native-skia";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PixelRatio, Vibration } from "react-native";
+import { PixelRatio } from "react-native";
 import { COLS, type Placement } from "../../core/layout";
 import { Play } from "../../core/play";
 import { reactionsTo } from "../../core/reactions";
 import { activeRipples, aliveRipples, type Ripple } from "../../core/ripple";
 import type { Settings } from "../../core/settings";
 import type { Sound } from "../feedback/Sound";
+import { vibrate } from "../feedback/vibrate";
 import { BoardPainter } from "./BoardPainter";
 
 interface Board { picture: SkPicture; press(cell: number): void }
@@ -31,7 +32,7 @@ export const useBoard = (place: Placement, settings: Settings, sound: Sound): Bo
       const reactions = reactionsTo(broke, settings, Math.random);
       ripples.current.push(...reactions.ripples);
       sound.play(reactions.drops);
-      if (reactions.vibrationMs > 0) Vibration.vibrate(reactions.vibrationMs);
+      if (reactions.vibrationMs > 0) vibrate(reactions.vibrationMs);
     }
     setPicture(painter.paint(play.sprites(now), activeRipples(ripples.current, now)));
     const calm = play.isStill(now) && ripples.current.length === 0;

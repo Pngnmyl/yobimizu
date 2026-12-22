@@ -2,12 +2,15 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { selectedApp } from "../core/destinations";
+import { MAX_COMBO } from "../core/combo";
 import { planDrops } from "../core/drops";
+import { vibrationLength } from "../core/reactions";
 import type { Settings } from "../core/settings";
 import { BoardView } from "./board/BoardView";
 import { BottomBar } from "./BottomBar";
 import { DestinationSheet } from "./DestinationSheet";
 import { useSound } from "./feedback/useSound";
+import { vibrate } from "./feedback/vibrate";
 import { SettingsSheet } from "./SettingsSheet";
 import { theme } from "./theme";
 import { useDeparture } from "./useDeparture";
@@ -27,11 +30,12 @@ export const HomeScreen = () => {
   const sound = useSound(departure.phase !== "playing", settings);
 
   const close = () => setSheet(null);
-  /** 音は選んだその場で聞かせ、盤面に戻って確かめる手間を省く */
+  /** 音と振動は選んだその場で出し、盤面に戻って確かめる手間を省く */
   const adjust = (change: Partial<Settings>) => {
     changeSettings(change);
     if (change.volume) sound.setVolume(change.volume);
     if (change.volume || change.sound) sound.play(planDrops(SAMPLE, 1, Math.random));
+    if (change.vibration) vibrate(vibrationLength(MAX_COMBO));
   };
   const onGo = () => {
     const to = selectedApp(destinations);

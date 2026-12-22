@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reactionsTo } from "../src/core/reactions";
+import { reactionsTo, vibrationLength } from "../src/core/reactions";
 import { seededRandom } from "../src/core/random";
 import { defaultSettings } from "../src/core/settings";
 
@@ -19,11 +19,16 @@ describe("壊れたときの手応え", () => {
     expect(pans[1]).toBeGreaterThan(0);
   });
   it("続けて壊すと、振動が少し長くなる", () => {
-    expect(react().vibrationMs).toBe(18);
-    expect(reactionsTo({ ...broke, level: 5 }, settings, seededRandom(1)).vibrationMs).toBe(30);
+    const lengths = [1, 2, 3, 4, 5].map(vibrationLength);
+    for (let i = 1; i < lengths.length; i++) expect(lengths[i]).toBeGreaterThan(lengths[i - 1]!);
+    expect(react().vibrationMs).toBe(vibrationLength(2));
+  });
+  it("振動は、手に伝わる長さがあり、うなるほど長くはない", () => {
+    expect(vibrationLength(1)).toBeGreaterThanOrEqual(35);
+    expect(vibrationLength(5)).toBeLessThanOrEqual(60);
   });
   it("切ったものだけが止まる", () => {
-    expect(react({ ripple: false })).toMatchObject({ ripples: [], vibrationMs: 18 });
+    expect(react({ ripple: false })).toMatchObject({ ripples: [], vibrationMs: vibrationLength(2) });
     expect(react({ ripple: false }).drops).toHaveLength(3);
     expect(react({ sound: false }).drops).toEqual([]);
     expect(react({ vibration: false }).vibrationMs).toBe(0);

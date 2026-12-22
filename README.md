@@ -15,6 +15,7 @@
 | `test` | ルールと、盤面の絵のテスト |
 | `src/ui` | アプリの画面と、保存や端末の動きとのつなぎ |
 | `modules/app-launcher` | 端末のアプリ一覧を読み、開く部品(Kotlin) |
+| `modules/game-vibration` | ブロックが壊れたときの振動を出す部品(Kotlin) |
 | `prototype` | ブラウザで動く手触りの試作 |
 
 ## コマンド
