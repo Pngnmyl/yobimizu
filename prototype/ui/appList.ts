@@ -19,11 +19,11 @@ export const createAppList = (
   };
   const update = (next: Destinations): void => { state = next; write(KEY, state); render(); };
   const render = (): void => {
-    list.replaceChildren(...state.apps.map((name) => {
+    list.replaceChildren(...state.apps.map(({ id, name }) => {
       const row = document.createElement("li");
-      const choose = button(name, () => { update(selectApp(state, name)); onPicked(); });
-      choose.className = "choose"; choose.setAttribute("aria-pressed", String(name === state.selected));
-      const remove = button("削除", () => update(removeApp(state, name)));
+      const choose = button(name, () => { update(selectApp(state, id)); onPicked(); });
+      choose.className = "choose"; choose.setAttribute("aria-pressed", String(id === state.selected));
+      const remove = button("削除", () => update(removeApp(state, id)));
       remove.className = "remove"; remove.setAttribute("aria-label", `${name}を削除`);
       row.append(choose, remove);
       return row;
@@ -32,10 +32,10 @@ export const createAppList = (
   };
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const next = addApp(state, input.value);
-    if (next === state) { input.focus(); return; }
+    const name = input.value.trim();
+    if (!name) { input.focus(); return; }
     input.value = ""; input.blur(); // 登録後はスマホのキーボードを閉じる
-    update(next); onPicked();
+    update(addApp(state, { id: name, name })); onPicked(); // ブラウザでは識別名が分からないので、名前で代える
   });
   render();
   return { current: () => state };

@@ -30,7 +30,7 @@ const start = (): void => {
     if (destination === null) { appsPopup.show(true); el("appName").focus(); return; }
 
     tunePopup.show(false); appsPopup.show(false);
-    el("arrived-text").textContent = `ここで「${destination}」が開きます。`;
+    el("arrived-text").textContent = `ここで「${destination.name}」が開きます。`;
     const color = fadeColor(settings.night, new Date().getHours());
     veil.style.background = color;
     veil.style.color = color === DAY_FADE ? "#14141c" : "#e6ecff";
