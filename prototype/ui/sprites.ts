@@ -1,5 +1,5 @@
 import { COLORS, type Color } from "../../src/core/board";
-import { PALETTE } from "./palette";
+import { PALETTE } from "../../src/ui/board/palette";
 
 type Sprites = Record<Color, HTMLCanvasElement>;
 

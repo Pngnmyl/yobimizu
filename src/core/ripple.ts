@@ -22,6 +22,10 @@ export const startRipples = (points: readonly { x: number; y: number; at: number
   return used.map((p) => ({ ...p, strength }));
 };
 
+/** まだ静まっていない波紋。これから始まるものも含む */
+export const aliveRipples = (ripples: readonly Ripple[], now: number): Ripple[] =>
+  ripples.filter((r) => now < r.at + RIPPLE_LIFE_MS);
+
 export const activeRipples = (ripples: readonly Ripple[], now: number): RippleShape[] =>
   ripples.flatMap(({ x, y, at, strength }) => {
     const t = (now - at) / RIPPLE_LIFE_MS;

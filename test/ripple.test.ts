@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_RIPPLES, RIPPLE_LIFE_MS, activeRipples, startRipples, waveAt } from "../src/core/ripple";
+import { MAX_RIPPLES, RIPPLE_LIFE_MS, activeRipples, aliveRipples, startRipples, waveAt } from "../src/core/ripple";
 
 const points = (n: number) => Array.from({ length: n }, (_, i) => ({ x: i, y: 0, at: 0 }));
 
@@ -33,5 +33,14 @@ describe("水面の波紋", () => {
     expect(peak).toBeGreaterThan(0.5);
     expect(peak).toBeLessThanOrEqual(1);
     expect(Math.abs(waveAt(4))).toBeLessThan(0.001);
+  });
+});
+
+describe("残っている波紋", () => {
+  it("これから始まるものと揺れているものを残し、静まったものを捨てる", () => {
+    const ripples = startRipples([{ x: 1, y: 1, at: 0 }, { x: 2, y: 2, at: 500 }], 1);
+    expect(aliveRipples(ripples, 100)).toHaveLength(2);
+    expect(aliveRipples(ripples, RIPPLE_LIFE_MS)).toHaveLength(1);
+    expect(aliveRipples(ripples, RIPPLE_LIFE_MS + 500)).toHaveLength(0);
   });
 });

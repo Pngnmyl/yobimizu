@@ -28,11 +28,14 @@ const VALID: Record<keyof Settings, (v: unknown) => boolean> = {
   slideSeconds: isSeconds, fadeSeconds: isSeconds,
 };
 
-/** 保存した設定を読み戻す。以前の版の古い項目や壊れた値は捨て、初期値で補う */
-export const restoreSettings = (raw: string | null, defaults: Settings): Settings => {
+/** 使う人が変えた項目だけを読み戻す。以前の版の古い項目や壊れた値は捨てる */
+export const savedChanges = (raw: string | null): Partial<Settings> => {
   let saved: unknown;
-  try { saved = JSON.parse(raw ?? "null"); } catch { return defaults; }
-  if (typeof saved !== "object" || saved === null) return defaults;
-  const entries = Object.entries(saved).filter(([key, v]) => Object.hasOwn(VALID, key) && VALID[key as keyof Settings](v));
-  return { ...defaults, ...Object.fromEntries(entries) };
+  try { saved = JSON.parse(raw ?? "null"); } catch { return {}; }
+  if (typeof saved !== "object" || saved === null) return {};
+  return Object.fromEntries(
+    Object.entries(saved).filter(([key, v]) => Object.hasOwn(VALID, key) && VALID[key as keyof Settings](v)),
+  );
 };
+
+export const restoreSettings = (raw: string | null, defaults: Settings): Settings => ({ ...defaults, ...savedChanges(raw) });

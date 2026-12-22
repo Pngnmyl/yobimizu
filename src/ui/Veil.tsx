@@ -5,26 +5,25 @@ import type { Destination } from "../core/destinations";
 import { fadeProgress } from "../core/fade";
 import { DAY_FADE, fadeColor } from "../core/night";
 
-const FADE_MS = 3000;
-
 interface Props {
   departure: Exclude<Departure, { phase: "playing" }>;
+  fadeMs: number;
   onFaded(to: Destination): void;
   onChooseAgain(): void;
 }
 
 /** 画面全体をゆっくり覆う幕。覆い終わったら行き先を開く */
-export const Veil = ({ departure: { phase, to }, onFaded, onChooseAgain }: Props) => {
+export const Veil = ({ departure: { phase, to }, fadeMs, onFaded, onChooseAgain }: Props) => {
   const opacity = useRef(new Animated.Value(0)).current;
   const [color] = useState(() => fadeColor("auto", new Date().getHours())); // 途中で昼夜が変わっても色は保つ
 
   useEffect(() => {
     const fade = Animated.timing(opacity, {
-      toValue: 1, duration: FADE_MS, easing: (t) => fadeProgress(t, 1), useNativeDriver: true,
+      toValue: 1, duration: fadeMs, easing: (t) => fadeProgress(t, 1), useNativeDriver: true,
     });
     fade.start(({ finished }) => { if (finished) onFaded(to); }); // 取りやめたときは開かない
     return () => fade.stop();
-  }, [opacity, onFaded, to]);
+  }, [opacity, fadeMs, onFaded, to]);
 
   const ink = color === DAY_FADE ? "#14141c" : "#e6ecff";
   return (

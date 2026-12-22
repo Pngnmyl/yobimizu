@@ -10,6 +10,7 @@ export class TapGate {
   private lastAt = -Infinity;
 
   press(cell: number): void { this.waiting = cell; }
+  get isWaiting(): boolean { return this.waiting !== null; }
 
   /** いま壊してよいマスを取り出す。まだ早ければnull */
   take(now: number, boardIsStill: boolean): number | null {

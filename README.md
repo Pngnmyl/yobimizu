@@ -12,7 +12,7 @@
 | 場所 | 内容 |
 | --- | --- |
 | `src/core` | 画面に依存しないルールと計算。試作と本番で共有する |
-| `test` | `src/core` のテスト |
+| `test` | ルールと、盤面の絵のテスト |
 | `src/ui` | アプリの画面と、保存や端末の動きとのつなぎ |
 | `modules/app-launcher` | 端末のアプリ一覧を読み、開く部品(Kotlin) |
 | `prototype` | ブラウザで動く手触りの試作 |
@@ -21,7 +21,7 @@
 
 ```bash
 npm install
-npm test             # ルールのテスト
+npm test             # ルールと盤面の絵のテスト
 npm run typecheck    # 型の確認
 npm run prototype    # 試作を prototype/dist/index.html に作る
 ```

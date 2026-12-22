@@ -1,4 +1,4 @@
-import type { Color } from "../../src/core/board";
+import type { Color } from "../../core/board";
 
 /** base: 面 / light: 光の当たる側 / dark: 影の側 */
 export const PALETTE: Record<Color, { base: string; light: string; dark: string }> = {

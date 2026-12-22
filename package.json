@@ -10,11 +10,13 @@
     "prototype": "node prototype/build.mjs"
   },
   "dependencies": {
+    "@shopify/react-native-skia": "2.14.0",
     "expo": "~58.1.4",
     "expo-sqlite": "~58.0.19",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-audio-api": "1.0.2",
     "react-native-safe-area-context": "~5.11.1"
   },
   "devDependencies": {
