@@ -6,7 +6,7 @@ import { theme } from "./theme";
 
 // 組み立てのたびに増える番号。スマホに入っているのがどの版かを見分けるために出す
 const BUILD_NUMBER = process.env.EXPO_PUBLIC_BUILD_NUMBER ?? "手元";
-const VOLUME_LABEL: Record<Volume, string> = { small: "小", medium: "中", large: "大" };
+const VOLUME_LABEL: Record<Volume, string> = { small: "小", medium: "中", large: "大", max: "最大" };
 
 const Row = ({ label, note, children }: { label: string; note?: string; children: ReactNode }) => (
   <View style={styles.row}>

@@ -25,11 +25,16 @@ describe("水滴の音", () => {
       const freqs = taps.flat().map((d) => d.freq);
       expect(new Set(freqs.map((f) => Math.round(f))).size).toBeGreaterThan(150);
     });
-    it("水滴らしい高さの範囲に収まる", () => {
+    it("スマホの小さなスピーカーでも聞こえる、水滴らしい高さに収まる", () => {
       for (const d of taps.flat()) {
-        expect(d.freq).toBeGreaterThanOrEqual(260);
-        expect(d.freq).toBeLessThanOrEqual(720);
+        expect(d.freq).toBeGreaterThanOrEqual(420);
+        expect(d.freq).toBeLessThanOrEqual(1150);
       }
+    });
+    it("高い側だけに偏らず、範囲の全体に散らばる", () => {
+      const freqs = taps.flat().map((d) => d.freq);
+      expect(Math.min(...freqs)).toBeLessThan(480);
+      expect(Math.max(...freqs)).toBeGreaterThan(1000);
     });
     it("続けて壊しても、だんだん高くなったりしない", () => {
       const first = taps.map((t) => t[0]!.freq);

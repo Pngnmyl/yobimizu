@@ -1,7 +1,7 @@
 import type { Volume } from "./settings";
 
 // 小は試作と同じ大きさ。1段で2倍(+6デシベル)にすると、耳で違いがはっきり分かる
-const LEVEL: Record<Volume, number> = { small: 0.92, medium: 1.84, large: 3.68 };
+const LEVEL: Record<Volume, number> = { small: 0.92, medium: 1.84, large: 3.68, max: 7.36 };
 export const loudness = (volume: Volume): number => LEVEL[volume];
 
 const KNEE = 0.6;      // ここまでの音には手を加えない
@@ -15,8 +15,8 @@ export const softLimit = (v: number): number => {
   return Math.sign(v) * (KNEE + room * Math.tanh((size - KNEE) / room));
 };
 
-/** 丸めの表が受け持つ大きさの範囲。「大」で6滴重なっても1.5ほどなので、少し余裕を持たせる */
-export const LIMIT_RANGE = 2;
+/** 丸めの表が受け持つ大きさの範囲。「最大」で6滴重なっても3ほどなので、少し余裕を持たせる */
+export const LIMIT_RANGE = 4;
 const CURVE_POINTS = 4097; // 奇数にして、無音がちょうど0になるようにする
 
 /** 音の部品に渡す丸めの表。入力は1/LIMIT_RANGEに縮めてから渡す */

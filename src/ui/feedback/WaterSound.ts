@@ -70,7 +70,8 @@ export class WaterSound {
       osc.stop(at + seconds + 0.02);
     };
     voice(freq, freq * 2, gain, 0.2);                // 泡
-    voice(freq * 0.6, freq * 0.5, gain * 0.5, 0.32); // 水面を打つ、丸い低音
+    // 水面を打つ、丸い低音。スマホでは聞こえにくいのに音割れの余裕を使うので、控えめにする
+    voice(freq * 0.6, freq * 0.5, gain * 0.25, 0.32);
   }
 
   /** 画面のフェードと同じ長さで音を消す */

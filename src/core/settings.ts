@@ -1,6 +1,6 @@
 import type { NightMode } from "./night";
 
-export const VOLUMES = ["small", "medium", "large"] as const;
+export const VOLUMES = ["small", "medium", "large", "max"] as const;
 export type Volume = (typeof VOLUMES)[number];
 
 /** 試作で手触りを比べるための調整項目 */

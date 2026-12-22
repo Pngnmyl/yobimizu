@@ -4,9 +4,9 @@ import { VOLUMES, defaultSettings, savedChanges } from "../src/core/settings";
 
 describe("音の大きさ", () => {
   it("1段上げるごとに、はっきり大きくなる", () => {
-    const [small, medium, large] = VOLUMES.map(loudness);
-    expect(medium! / small!).toBeCloseTo(2);
-    expect(large! / medium!).toBeCloseTo(2);
+    const levels = VOLUMES.map(loudness);
+    expect(levels).toHaveLength(4);
+    for (let i = 1; i < levels.length; i++) expect(levels[i]! / levels[i - 1]!).toBeCloseTo(2);
   });
   it("初めは中で、選んだ大きさを覚え、知らない値は捨てる", () => {
     expect(defaultSettings(false).volume).toBe("medium");
@@ -20,7 +20,7 @@ describe("音割れを防ぐ丸め", () => {
     for (const v of [0, 0.3, -0.6]) expect(softLimit(v)).toBe(v);
   });
   it("どんなに大きな音でも、割れる手前(1未満)に収まり、大小の順は変わらない", () => {
-    const out = [0.5, 0.7, 0.9, 1.2, 1.5, 2].map(softLimit);
+    const out = [0.5, 0.7, 0.9, 1.2, 1.5, 3].map(softLimit);
     expect(Math.max(...out)).toBeLessThan(1);
     expect(out).toEqual([...out].sort((a, b) => a - b));
     expect(softLimit(-1.5)).toBeCloseTo(-softLimit(1.5));

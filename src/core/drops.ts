@@ -11,8 +11,9 @@ export const REVERB_SECONDS = RIPPLE_LIFE_MS / 1000;
 /**
  * 水滴の高さの範囲(Hz)。音階は使わず、1滴ごとにばらつかせる。
  * 旋律にすると「続きを聴きたい」と感じ、学習へ移りにくくなるため。
+ * これより低いと、スマホの小さなスピーカーではほとんど聞こえない。
  */
-const LOWEST = 260, HIGHEST = 720;
+const LOWEST = 420, HIGHEST = 1150;
 const GAP_SECONDS = 0.085;
 const MAX_PAN = 0.6;              // 片耳だけに寄ると不自然なので、端までは振らない
 
