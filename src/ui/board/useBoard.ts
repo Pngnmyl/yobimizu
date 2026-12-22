@@ -13,7 +13,7 @@ import { BoardPainter } from "./BoardPainter";
 interface Board { picture: SkPicture; press(cell: number): void }
 
 /** 盤面を時間に沿って進め、そのつど絵にする。静まったら次に押すまで描き直しを休む */
-export const useBoard = (place: Placement, settings: Settings, sound: Sound): Board => {
+export const useBoard = (place: Placement, settings: Settings, sound: Sound, resting: boolean): Board => {
   const [play] = useState(() => new Play(COLS, place.rows, Math.random));
   const painter = useMemo(() => new BoardPainter(Skia, place, PixelRatio.get()), [place]);
   const [picture, setPicture] = useState(() => painter.paint(play.sprites(0), []));
@@ -23,6 +23,8 @@ export const useBoard = (place: Placement, settings: Settings, sound: Sound): Bo
   // 描いている途中で設定や大きさが変わっても、次の1枚から新しい方を使う
   const latest = useRef({ painter, settings });
   latest.current = { painter, settings };
+
+  useEffect(() => play.setResting(resting), [play, resting]);
 
   const frame = useCallback((now: number) => {
     const { painter, settings } = latest.current;

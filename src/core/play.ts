@@ -81,12 +81,19 @@ export class Play {
   private round: Round | null = null;
   private combo: Combo = NO_COMBO;
   private readonly gate = new TapGate();
+  private resting = false;
 
   constructor(cols: number, rows: number, private readonly random: Random) {
     this.board = createBoard(cols, rows, random);
   }
 
-  press(cell: number): void { this.gate.press(cell); }
+  press(cell: number): void { if (!this.resting) this.gate.press(cell); }
+
+  /** フェード中は新しく壊さない。壊れている途中の分は、そのまま最後まで動かす */
+  setResting(resting: boolean): void {
+    this.resting = resting;
+    if (resting) this.gate.clear();
+  }
 
   /** 時刻を進める。新しく壊れ始めたときだけ、その内容を返す */
   advance(now: number, slideMs: number): Broke | null {

@@ -85,4 +85,28 @@ describe("遊びの進行", () => {
     p.press(3);
     expect(p.isStill(0)).toBe(false);
   });
+  it("休んでいる間(フェード中)は、覚えていたタップも新しいタップも壊さない", () => {
+    const p = play();
+    p.press(3); p.advance(0, SLIDE);
+    p.press(9);
+    p.setResting(true);
+    p.press(20);
+    expect(p.advance(9000, SLIDE)).toBeNull();
+    expect(p.isStill(9000)).toBe(true);
+  });
+  it("休み始めたとき壊れている途中の分は、途切れずに最後まで動く", () => {
+    const p = play();
+    p.press(3); p.advance(0, SLIDE);
+    p.setResting(true);
+    expect(p.isStill(500)).toBe(false);
+    expect(p.sprites(500).some((b) => b.alpha < 1)).toBe(true);
+  });
+  it("休みが終われば、また壊せる(休む前のタップは蒸し返さない)", () => {
+    const p = play();
+    p.press(3);
+    p.setResting(true); p.setResting(false);
+    expect(p.advance(0, SLIDE)).toBeNull();
+    p.press(5);
+    expect(p.advance(16, SLIDE)!.cells[0]).toBe(5);
+  });
 });

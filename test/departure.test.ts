@@ -29,4 +29,19 @@ describe("遊びから行き先へ移る流れ", () => {
   });
   it("行き先へ移って隠れるのは、取りやめではない", () =>
     expect(run({ type: "go", to }, { type: "faded" }, { type: "opened" }, { type: "hidden" }).phase).toBe("left"));
+  it("取りやめた後にフェードが終わっても、行き先を開く段階へは進まない", () =>
+    expect(run({ type: "go", to }, { type: "hidden" }, { type: "faded" })).toEqual(PLAYING));
+});
+
+describe("行き先を開いても、このアプリが見えたままのとき(分割画面など)", () => {
+  const stayed = run({ type: "go", to }, { type: "faded" }, { type: "opened" }, { type: "stayed" });
+  it("戻るボタンを示せる状態になり、閉じるとまた遊べる", () => {
+    expect(stayed).toEqual({ phase: "stayed", to });
+    expect(depart(stayed, { type: "returned" })).toEqual(PLAYING);
+  });
+  it("移り終えたとき以外は、見えていても何も変えない", () => {
+    expect(run({ type: "stayed" })).toEqual(PLAYING);
+    expect(run({ type: "go", to }, { type: "stayed" }).phase).toBe("fading");
+    expect(run({ type: "go", to }, { type: "faded" }, { type: "failed" }, { type: "stayed" }).phase).toBe("failed");
+  });
 });

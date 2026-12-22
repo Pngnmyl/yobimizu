@@ -4,11 +4,14 @@ import AppLauncher from "../../modules/app-launcher";
 import { PLAYING, depart, type Departure } from "../core/departure";
 import type { Destination } from "../core/destinations";
 
+/** ふつうは1秒もかからず行き先に隠れる。それより十分長く待って、見えたままだと判断する */
+const STAYED_MS = 2000;
+
 export interface DepartureControls {
   departure: Departure;
   go(to: Destination): void;
-  /** フェードが終わったときに呼ぶ。ここで行き先を開く */
-  arrive(to: Destination): void;
+  /** フェードが終わったときに呼ぶ */
+  arrive(): void;
   back(): void;
 }
 
@@ -26,12 +29,22 @@ export const useDeparture = (): DepartureControls => {
 
   const go = useCallback((to: Destination) => send({ type: "go", to }), []);
   const back = useCallback(() => send({ type: "returned" }), []);
-  const arrive = useCallback((to: Destination) => {
-    send({ type: "faded" });
-    AppLauncher.open(to.id).then(
+  const arrive = useCallback(() => send({ type: "faded" }), []);
+
+  // 取りやめた後にフェードの終わりが届いても開かないよう、段階が進んだことを確かめてから開く
+  useEffect(() => {
+    if (departure.phase !== "opening") return;
+    AppLauncher.open(departure.to.id).then(
       (opened) => send({ type: opened ? "opened" : "failed" }),
       () => send({ type: "failed" }),
     );
-  }, []);
+  }, [departure]);
+
+  // 分割画面では、行き先が開いてもこのアプリは隠れず、戻った合図も来ない。幕に閉じ込めないようにする
+  useEffect(() => {
+    if (departure.phase !== "left") return;
+    const timer = setTimeout(() => { if (AppState.currentState === "active") send({ type: "stayed" }); }, STAYED_MS);
+    return () => clearTimeout(timer);
+  }, [departure]);
   return { departure, go, arrive, back };
 };

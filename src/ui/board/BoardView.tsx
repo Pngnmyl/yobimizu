@@ -6,13 +6,18 @@ import type { Settings } from "../../core/settings";
 import type { Sound } from "../feedback/Sound";
 import { useBoard } from "./useBoard";
 
-interface Props { settings: Settings; sound: Sound }
+interface Props {
+  settings: Settings;
+  sound: Sound;
+  /** フェード中など、新しく壊さない間 */
+  resting: boolean;
+}
 interface Size { width: number; height: number }
 
-const Board = ({ size: { width, height }, settings, sound }: Props & { size: Size }) => {
+const Board = ({ size: { width, height }, settings, sound, resting }: Props & { size: Size }) => {
   const [rows] = useState(() => rowsFor(width, height)); // 途中で大きさが変わっても、遊んでいる盤面は保つ
   const place = useMemo(() => fitBoard(width, height, rows), [width, height, rows]);
-  const { picture, press } = useBoard(place, settings, sound);
+  const { picture, press } = useBoard(place, settings, sound, resting);
 
   // 指を離すのを待たず、触れた瞬間に反応させる
   const onTouch = ({ nativeEvent: { locationX, locationY } }: GestureResponderEvent) => {

@@ -27,7 +27,8 @@ export const HomeScreen = () => {
   const [settings, changeSettings] = useSettings();
   const [sheet, setSheet] = useState<"apps" | "settings" | null>(null);
   const { departure, go, arrive, back } = useDeparture();
-  const sound = useSound(departure.phase !== "playing", settings);
+  const leaving = departure.phase !== "playing";
+  const sound = useSound(leaving, settings);
 
   const close = () => setSheet(null);
   /** 音と振動は選んだその場で出し、盤面に戻って確かめる手間を省く */
@@ -44,13 +45,13 @@ export const HomeScreen = () => {
   return (
     <View style={styles.screen}>
       <View style={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }]}>
-        <BoardView settings={settings} sound={sound} />
+        <BoardView settings={settings} sound={sound} resting={leaving} />
         <BottomBar destinations={destinations} onGo={onGo} onPick={() => setSheet("apps")} onAdjust={() => setSheet("settings")} />
       </View>
       {sheet === "apps" && <DestinationSheet destinations={destinations} onChange={setDestinations} onClose={close} />}
       {sheet === "settings" && <SettingsSheet settings={settings} onChange={adjust} onClose={close} />}
       {departure.phase !== "playing" && (
-        <Veil departure={departure} fadeMs={settings.fadeSeconds * 1000} onFaded={arrive} onChooseAgain={() => { back(); setSheet("apps"); }} />
+        <Veil departure={departure} fadeMs={settings.fadeSeconds * 1000} onFaded={arrive} onReturn={back} onChooseAgain={() => { back(); setSheet("apps"); }} />
       )}
     </View>
   );
