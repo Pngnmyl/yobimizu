@@ -1,0 +1,25 @@
+# よびみず
+
+学習アプリを開く前に少しだけ遊び、その流れのまま学習へ移るためのAndroidアプリ。
+
+ブロックを壊すと盤面が水面のようにゆれ、「○○へ」のボタンを押すと画面がゆっくりフェードして、選んでおいた学習アプリが開く。
+
+- [要件定義書](docs/requirements.md)
+- [設計上の判断](docs/decisions.md)
+
+## フォルダ
+
+| 場所 | 内容 |
+| --- | --- |
+| `src/core` | 画面に依存しないルールと計算。試作と本番で共有する |
+| `test` | `src/core` のテスト |
+| `prototype` | ブラウザで動く手触りの試作 |
+
+## コマンド
+
+```bash
+npm install
+npm test             # ルールのテスト
+npm run typecheck    # 型の確認
+npm run prototype    # 試作を prototype/dist/index.html に作る
+```

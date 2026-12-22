@@ -1,0 +1,15 @@
+{
+  "name": "yobimizu",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "prototype": "node prototype/build.mjs",
+    "typecheck": "tsc -p prototype"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
