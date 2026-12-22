@@ -1,5 +1,8 @@
 import type { NightMode } from "./night";
 
+export const VOLUMES = ["small", "medium", "large"] as const;
+export type Volume = (typeof VOLUMES)[number];
+
 /** 試作で手触りを比べるための調整項目 */
 export interface Settings {
   effect: "soft" | "normal" | "wild";
@@ -10,13 +13,14 @@ export interface Settings {
   slideSeconds: number;
   fadeSeconds: number;
   sound: boolean;
+  volume: Volume;
   vibration: boolean;
 }
 
 /** 波紋の初期値だけは端末の設定に合わせ、動きが苦手な人に突然見せないようにする */
 export const defaultSettings = (reducedMotion: boolean): Settings => ({
   effect: "normal", ripple: !reducedMotion, night: "auto",
-  slideSeconds: 0.4, fadeSeconds: 3, sound: true, vibration: true,
+  slideSeconds: 0.4, fadeSeconds: 3, sound: true, volume: "medium", vibration: true,
 });
 
 const isSeconds = (v: unknown): boolean => typeof v === "number" && v > 0 && v <= 10;
@@ -24,6 +28,7 @@ const isSwitch = (v: unknown): boolean => typeof v === "boolean";
 const VALID: Record<keyof Settings, (v: unknown) => boolean> = {
   effect: (v) => ["soft", "normal", "wild"].includes(v as string),
   night: (v) => ["auto", "day", "night"].includes(v as string),
+  volume: (v) => VOLUMES.includes(v as Volume),
   ripple: isSwitch, sound: isSwitch, vibration: isSwitch,
   slideSeconds: isSeconds, fadeSeconds: isSeconds,
 };

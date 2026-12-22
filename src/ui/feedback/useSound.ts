@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
+import type { Settings } from "../../core/settings";
 import { Sound } from "./Sound";
 
 /** 音を、画面のフェードとアプリの出入りに合わせる */
-export const useSound = (leaving: boolean, fadeSeconds: number): Sound => {
-  const [sound] = useState(() => new Sound());
+export const useSound = (leaving: boolean, { fadeSeconds, volume }: Settings): Sound => {
+  const [sound] = useState(() => new Sound(volume));
 
   useEffect(() => {
     sound.wake();

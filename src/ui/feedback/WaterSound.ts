@@ -1,19 +1,19 @@
 import type { AudioBuffer, BaseAudioContext, ConvolverNode, GainNode } from "react-native-audio-api";
 import { REVERB_SECONDS, type Drop } from "../../core/drops";
-
-// 試作にあった音量をならす部品は、この部品集にない。試作と同じ大きさに聞こえるよう測って決めた。
-// 6滴重なっても最大で0.4未満なので、音は割れない
-const VOLUME = 0.92;
+import { LIMIT_RANGE, limitCurve, loudness } from "../../core/loudness";
+import type { Volume } from "../../core/settings";
 
 /** 水滴と、その余韻。音声ファイルは使わず、その場で合成する */
 export class WaterSound {
   private readonly master: GainNode;
   private readonly echo: ConvolverNode;
+  private level: number;
 
-  constructor(private readonly ctx: BaseAudioContext) {
+  constructor(private readonly ctx: BaseAudioContext, volume: Volume) {
+    this.level = loudness(volume);
     this.master = ctx.createGain();
-    this.master.gain.value = VOLUME;
-    this.master.connect(ctx.destination);
+    this.master.gain.value = this.level;
+    this.connectLimiter();
 
     this.echo = ctx.createConvolver();
     this.echo.buffer = this.makeEcho();
@@ -21,6 +21,16 @@ export class WaterSound {
     wet.gain.value = 0.55;
     this.echo.connect(wet);
     wet.connect(this.master);
+  }
+
+  /** 大きくしても割れないよう、出口で音の先だけを丸める */
+  private connectLimiter(): void {
+    const fit = this.ctx.createGain(), limiter = this.ctx.createWaveShaper();
+    fit.gain.value = 1 / LIMIT_RANGE;
+    limiter.curve = limitCurve();
+    this.master.connect(fit);
+    fit.connect(limiter);
+    limiter.connect(this.ctx.destination);
   }
 
   /** 水辺のこもった響き。高い音を削った雑音を、波紋と同じ長さで消していく */
@@ -67,12 +77,16 @@ export class WaterSound {
   fadeOut(seconds: number): void {
     const { gain } = this.master, now = this.ctx.currentTime;
     gain.cancelScheduledValues(now);
-    gain.setValueAtTime(VOLUME, now);
+    gain.setValueAtTime(this.level, now);
     gain.linearRampToValueAtTime(0, now + seconds);
   }
   restore(): void {
     const { gain } = this.master, now = this.ctx.currentTime;
     gain.cancelScheduledValues(now);
-    gain.setValueAtTime(VOLUME, now);
+    gain.setValueAtTime(this.level, now);
+  }
+  setVolume(volume: Volume): void {
+    this.level = loudness(volume);
+    this.restore();
   }
 }

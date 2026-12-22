@@ -2,6 +2,8 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { selectedApp } from "../core/destinations";
+import { planDrops } from "../core/drops";
+import type { Settings } from "../core/settings";
 import { BoardView } from "./board/BoardView";
 import { BottomBar } from "./BottomBar";
 import { DestinationSheet } from "./DestinationSheet";
@@ -13,6 +15,8 @@ import { useDestinations } from "./useDestinations";
 import { useSettings } from "./useSettings";
 import { Veil } from "./Veil";
 
+const SAMPLE = [0.2, 0.8, 0.5]; // 試し聞きの水滴を落とす、左右の位置
+
 /** トップ画面。開いてすぐ遊べて、下のボタンでいつでも学習へ移れる */
 export const HomeScreen = () => {
   const insets = useSafeAreaInsets();
@@ -20,9 +24,15 @@ export const HomeScreen = () => {
   const [settings, changeSettings] = useSettings();
   const [sheet, setSheet] = useState<"apps" | "settings" | null>(null);
   const { departure, go, arrive, back } = useDeparture();
-  const sound = useSound(departure.phase !== "playing", settings.fadeSeconds);
+  const sound = useSound(departure.phase !== "playing", settings);
 
   const close = () => setSheet(null);
+  /** 音は選んだその場で聞かせ、盤面に戻って確かめる手間を省く */
+  const adjust = (change: Partial<Settings>) => {
+    changeSettings(change);
+    if (change.volume) sound.setVolume(change.volume);
+    if (change.volume || change.sound) sound.play(planDrops(SAMPLE, 1, Math.random));
+  };
   const onGo = () => {
     const to = selectedApp(destinations);
     if (to) go(to); else setSheet("apps");
@@ -34,7 +44,7 @@ export const HomeScreen = () => {
         <BottomBar destinations={destinations} onGo={onGo} onPick={() => setSheet("apps")} onAdjust={() => setSheet("settings")} />
       </View>
       {sheet === "apps" && <DestinationSheet destinations={destinations} onChange={setDestinations} onClose={close} />}
-      {sheet === "settings" && <SettingsSheet settings={settings} onChange={changeSettings} onClose={close} />}
+      {sheet === "settings" && <SettingsSheet settings={settings} onChange={adjust} onClose={close} />}
       {departure.phase !== "playing" && (
         <Veil departure={departure} fadeMs={settings.fadeSeconds * 1000} onFaded={arrive} onChooseAgain={() => { back(); setSheet("apps"); }} />
       )}
