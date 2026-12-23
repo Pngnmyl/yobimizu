@@ -22,6 +22,14 @@ export const removeApp = (d: Destinations, id: string): Destinations => {
   return { apps, selected: d.selected === id ? apps[0]?.id ?? null : d.selected };
 };
 
+/** 上か下の隣と入れ替える。選択はidで覚えているので、順が変わっても変わらない */
+export const moveApp = (d: Destinations, id: string, to: "up" | "down"): Destinations => {
+  const from = d.apps.findIndex((a) => a.id === id), next = to === "up" ? from - 1 : from + 1;
+  const app = d.apps[from], neighbor = d.apps[next];
+  if (!app || !neighbor) return d; // 端にあるか、登録がない
+  return { ...d, apps: d.apps.map((a, i) => (i === from ? neighbor : i === next ? app : a)) };
+};
+
 /** 長い名前を省略しても「へ」が残るよう、名前と分けて返す */
 export const goLabel = (d: Destinations): { name: string; suffix: string } => {
   const app = selectedApp(d);
