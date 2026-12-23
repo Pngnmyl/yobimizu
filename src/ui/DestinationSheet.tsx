@@ -41,7 +41,7 @@ export const DestinationSheet = ({ destinations, onChange, onClose }: Props) => 
   return (
     <Sheet title="開くアプリ" onClose={onClose}>
       <FlatList
-        style={styles.list} data={destinations.apps} keyExtractor={(app) => app.id}
+        style={styles.list} contentContainerStyle={styles.rows} data={destinations.apps} keyExtractor={(app) => app.id}
         renderItem={({ item }) => (
           <AppRow
             app={item} selected={item.id === destinations.selected}
@@ -62,6 +62,7 @@ export const DestinationSheet = ({ destinations, onChange, onClose }: Props) => 
 
 const styles = StyleSheet.create({
   list: { flexGrow: 0, flexShrink: 1 },
+  rows: { gap: 6 },
   empty: { color: theme.quiet, fontSize: 15, paddingVertical: 12 },
   buttons: { flexDirection: "row", gap: 8, marginTop: 8 },
   button: { flex: 1, minHeight: 52, borderRadius: 14, backgroundColor: theme.border, alignItems: "center", justifyContent: "center" },

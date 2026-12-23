@@ -22,12 +22,13 @@ export const removeApp = (d: Destinations, id: string): Destinations => {
   return { apps, selected: d.selected === id ? apps[0]?.id ?? null : d.selected };
 };
 
-/** 上か下の隣と入れ替える。選択はidで覚えているので、順が変わっても変わらない */
-export const moveApp = (d: Destinations, id: string, to: "up" | "down"): Destinations => {
-  const from = d.apps.findIndex((a) => a.id === id), next = to === "up" ? from - 1 : from + 1;
-  const app = d.apps[from], neighbor = d.apps[next];
-  if (!app || !neighbor) return d; // 端にあるか、登録がない
-  return { ...d, apps: d.apps.map((a, i) => (i === from ? neighbor : i === next ? app : a)) };
+/** 指定した順番(先頭が0)へ移す。選択はidで覚えているので、順が変わっても変わらない */
+export const moveApp = (d: Destinations, id: string, to: number): Destinations => {
+  const from = d.apps.findIndex((a) => a.id === id), slot = Math.min(Math.max(to, 0), d.apps.length - 1);
+  const app = d.apps[from];
+  if (!app || from === slot) return d;
+  const others = d.apps.filter((a) => a.id !== id);
+  return { ...d, apps: [...others.slice(0, slot), app, ...others.slice(slot)] };
 };
 
 /** 長い名前を省略しても「へ」が残るよう、名前と分けて返す */

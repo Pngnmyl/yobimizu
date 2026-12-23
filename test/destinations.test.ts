@@ -36,23 +36,25 @@ describe("行き先の並び替え", () => {
   const word: Destination = { id: "w", name: "Word" };
   const three = addApp(two, word);
   const order = (d: typeof three) => d.apps.map((a) => a.id);
-  it("上か下の隣と入れ替わり、ほかの順は変わらない", () => {
-    expect(order(moveApp(three, word.id, "up"))).toEqual([anki.id, word.id, duo.id]);
-    expect(order(moveApp(three, anki.id, "down"))).toEqual([duo.id, anki.id, word.id]);
+  it("離した場所に入り、間にあったものは1つずつずれる", () => {
+    expect(order(moveApp(three, word.id, 0))).toEqual([word.id, anki.id, duo.id]);
+    expect(order(moveApp(three, anki.id, 2))).toEqual([duo.id, word.id, anki.id]);
+    expect(order(moveApp(three, anki.id, 1))).toEqual([duo.id, anki.id, word.id]);
   });
-  it("続けて動かせば、端から端まで移せる", () =>
-    expect(order(moveApp(moveApp(three, word.id, "up"), word.id, "up"))).toEqual([word.id, anki.id, duo.id]));
   it("並びが変わっても、選んでいるアプリは変わらない", () => {
-    expect(selectedApp(moveApp(three, word.id, "up"))).toEqual(word);
-    expect(selectedApp(moveApp(three, anki.id, "down"))).toEqual(word);
+    expect(selectedApp(moveApp(three, word.id, 0))).toEqual(word);
+    expect(selectedApp(moveApp(three, anki.id, 2))).toEqual(word);
   });
-  it("端より先へは動かず、登録のないものは無視する", () => {
-    expect(moveApp(three, anki.id, "up")).toBe(three);
-    expect(moveApp(three, word.id, "down")).toBe(three);
-    expect(moveApp(three, "なし", "up")).toBe(three);
+  it("元の場所に戻したときと、登録のないものは、何も変えない", () => {
+    expect(moveApp(three, anki.id, 0)).toBe(three);
+    expect(moveApp(three, "なし", 1)).toBe(three);
+  });
+  it("端より先を指しても、端で止まる", () => {
+    expect(moveApp(three, anki.id, -1)).toBe(three);
+    expect(order(moveApp(three, anki.id, 9))).toEqual([duo.id, word.id, anki.id]);
   });
   it("変えた順は、保存して読み戻しても同じ", () => {
-    const moved = moveApp(three, word.id, "up");
+    const moved = moveApp(three, word.id, 0);
     expect(restoreDestinations(JSON.stringify(moved))).toEqual(moved);
   });
 });

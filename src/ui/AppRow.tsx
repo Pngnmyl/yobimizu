@@ -42,7 +42,7 @@ export const AppRow = ({ app, selected = false, onPress, children }: Props) => {
 };
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 6 },
+  row: { flexDirection: "row", alignItems: "center", gap: 4 },
   choose: {
     flex: 1, minHeight: 56, paddingHorizontal: 12, borderRadius: 14, backgroundColor: theme.field,
     flexDirection: "row", alignItems: "center", gap: 12,

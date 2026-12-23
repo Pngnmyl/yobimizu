@@ -27,7 +27,7 @@ export const InstalledApps = ({ destinations, onAdd }: Props) => {
         placeholder="名前で探す" placeholderTextColor={theme.quiet} accessibilityLabel="名前で探す"
       />
       <FlatList
-        style={styles.list} data={shown} keyExtractor={(app) => app.id} keyboardShouldPersistTaps="handled"
+        style={styles.list} contentContainerStyle={styles.rows} data={shown} keyExtractor={(app) => app.id} keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => <AppRow app={item} onPress={() => onAdd(item)} />}
         ListEmptyComponent={<Text style={styles.note}>見つかりませんでした。</Text>}
       />
@@ -42,5 +42,6 @@ const styles = StyleSheet.create({
     borderRadius: 14, backgroundColor: theme.field, color: theme.text, fontSize: 16,
   },
   list: { flexShrink: 1 },
+  rows: { gap: 6 },
   note: { color: theme.quiet, fontSize: 15, lineHeight: 24, paddingVertical: 12 },
 });
