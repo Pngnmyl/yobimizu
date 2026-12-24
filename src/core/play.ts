@@ -1,4 +1,4 @@
-import { breakBlocks, createBoard, findTargets, type Block, type Board, type Color } from "./board";
+import { breakBlocks, createBoard, findTargets, mostCommonColor, type Block, type Board, type Color } from "./board";
 import { NO_COMBO, nextCombo, type Combo } from "./combo";
 import type { Random } from "./random";
 import { planRefill, type Wave } from "./refill";
@@ -33,7 +33,11 @@ export const startRound = (board: Board, cell: number, now: number, slideMs: num
   const broken = findTargets(board, cell)
     .map((i) => ({ cell: i, at: now + distance(i) * SPREAD_MS }))
     .sort((a, b) => a.at - b.at);
-  const plan = planRefill(breakBlocks(board, broken.map((b) => b.cell)), random);
+  const holed = breakBlocks(board, broken.map((b) => b.cell));
+  // 1つしか壊れなかったときは一番多い色を足し、次にまとめて壊せる楽しみを残す
+  const plan = broken.length === 1
+    ? planRefill(holed, random, () => mostCommonColor(holed, random))
+    : planRefill(holed, random);
   const { waveStarts, endsAt } = planTimeline(now, plan.waves.length, slideMs);
   return { board, broken, goneAt: now + BREAK_FADE_MS, waves: plan.waves, waveStarts, slideMs, settled: plan.board, endsAt };
 };

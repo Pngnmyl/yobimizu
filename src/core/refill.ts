@@ -1,4 +1,4 @@
-import { newBlock, type Block, type Board } from "./board";
+import { newBlock, randomColor, type Block, type Board, type Color } from "./board";
 import { shuffled, type Random } from "./random";
 
 export interface Point { readonly x: number; readonly y: number }
@@ -24,9 +24,12 @@ const lineToEdge = (board: Board, hole: number, dir: Point): number[] => {
  * 空いた端には盤面の外から新しいブロックが入る。
  *
  * 1本詰めるたびに穴は必ず1つ減るので、有限回で終わる。
+ * colorOfNewは、外から入るブロックの色を決める。省くと6色からランダムに選ぶ。
  * 列が交差するとブロックが重なるため、交差する分は次の段階に回す。
  */
-export const planRefill = (start: Board, random: Random): { board: Board; waves: Wave[] } => {
+export const planRefill = (
+  start: Board, random: Random, colorOfNew: () => Color = () => randomColor(random),
+): { board: Board; waves: Wave[] } => {
   const cells = [...start.cells];
   const waves: Wave[] = [];
 
@@ -45,7 +48,7 @@ export const planRefill = (start: Board, random: Random): { board: Board; waves:
       path.forEach((to, step) => {
         used.add(to);
         const next = path[step + 1];
-        const block = next === undefined ? newBlock(random) : cells[next]!;
+        const block = next === undefined ? newBlock(colorOfNew()) : cells[next]!;
         cells[to] = block;
         if (!block) return; // 列の途中にあった別の穴も、1マス分ずれる
         const dest = { x: to % start.cols, y: Math.floor(to / start.cols) };

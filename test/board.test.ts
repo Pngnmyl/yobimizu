@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createBoard, findTargets, breakBlocks, type Board } from "../src/core/board";
+import { createBoard, findTargets, breakBlocks, mostCommonColor, type Board } from "../src/core/board";
 import { planRefill } from "../src/core/refill";
 import { seededRandom } from "../src/core/random";
 
@@ -34,6 +34,15 @@ describe("壊れる範囲", () => {
     const after = breakBlocks(b, [0, 1]);
     expect(after.cells.flatMap((c, i) => (c ? [] : [i]))).toEqual([0, 1]);
     expect(b.cells[0]).not.toBeNull();
+  });
+});
+
+describe("一番多い色", () => {
+  it("穴を除いて数え、一番多い色を返す", () =>
+    expect(mostCommonColor(boardFrom("RG.", "G.B", "..G"), seededRandom(1))).toBe("G"));
+  it("同じ数で並んだら、その中からランダムに選ぶ", () => {
+    const seen = new Set(Array.from({ length: 50 }, (_, seed) => mostCommonColor(boardFrom("RRG", "GBY"), seededRandom(seed))));
+    expect([...seen].sort()).toEqual(["G", "R"]);
   });
 });
 

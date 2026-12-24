@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createBoard } from "../src/core/board";
+import { createBoard, type Board, type Color } from "../src/core/board";
 import { Play, spritesAt, startRound } from "../src/core/play";
 import { seededRandom } from "../src/core/random";
 import { BREAK_FADE_MS } from "../src/core/timeline";
@@ -51,6 +51,29 @@ describe("1回の操作で起きること", () => {
         before = now;
       }
     }
+  });
+});
+
+describe("押した色が1つしかなかったとき", () => {
+  /** 赤を指定した数だけ置き、残りは緑を一番多くした3×3の盤面 */
+  const boardWithReds = (reds: number): Board => {
+    const colors: Color[] = [...Array<Color>(reds).fill("R"), "B", "C", "M", ...Array<Color>(6 - reds).fill("G")];
+    return { cols: 3, rows: 3, cells: colors.map((color, id) => ({ id, color })) };
+  };
+  /** 新しく入ったブロックの色 */
+  const entered = (board: Board, seed: number): Color[] => {
+    const known = new Set(board.cells.map((c) => c!.id));
+    return startRound(board, 0, 0, SLIDE, seededRandom(seed)).settled.cells.filter((c) => !known.has(c!.id)).map((c) => c!.color);
+  };
+  const seeds = Array.from({ length: 60 }, (_, i) => i);
+
+  it("新しく入る1つは、いつも一番多い色になる", () => {
+    for (const seed of seeds) expect(entered(boardWithReds(1), seed)).toEqual(["G"]);
+  });
+  it("2つ以上あったときは、これまでどおり色が散らばる", () => {
+    const colors = seeds.flatMap((seed) => entered(boardWithReds(2), seed));
+    expect(colors).toHaveLength(120);
+    expect(new Set(colors).size).toBe(6);
   });
 });
 
